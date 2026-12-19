@@ -1,0 +1,268 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Driveway Collision Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: reconstruction workbench — scene on the left, controls on the right, evidence (crash data, runs, sweep) below */
+:root {
+  --bg: #eceef0; --panel: #ffffff; --ink: #17202a; --muted: #5b6772; --line: #d4d9de; --sunk: #f4f6f7;
+  --accent: #b77d00; --accent-ink: #1a1300; --accent-soft: #f6e7bf;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --none: #8a949e;
+  --good: #2f7d32; --warn: #b26a00; --bad: #c62828;
+  --f-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r: 6px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1418; --panel: #182027; --ink: #e6eaee; --muted: #9aa6b1; --line: #2b353e; --sunk: #131a20;
+  --accent: #f0b429; --accent-ink: #1a1300; --accent-soft: #3a2f12;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --none: #75808a;
+  --good: #5cb860; --warn: #e6a23c; --bad: #ef5350; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1418; --panel: #182027; --ink: #e6eaee; --muted: #9aa6b1; --line: #2b353e; --sunk: #131a20;
+  --accent: #f0b429; --accent-ink: #1a1300; --accent-soft: #3a2f12;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --none: #75808a;
+  --good: #5cb860; --warn: #e6a23c; --bad: #ef5350; color-scheme: dark }
+
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px }
+.wrap { max-width: 1380px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; letter-spacing: .01em; text-wrap: balance; margin: 0; line-height: 1.1 }
+h1 { font-size: clamp(30px, 4vw, 44px); font-weight: 700 }
+h2 { font-size: 26px }
+h3 { font-size: 19px }
+p { margin: 0 }
+.lede { color: var(--muted); max-width: 70ch; margin-top: 6px }
+.eyebrow { font: 500 11px/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted) }
+header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px }
+.legend-cars { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted) }
+.legend-cars span { display: inline-flex; align-items: center; gap: 7px }
+.sw { width: 22px; height: 11px; border-radius: 3px; border: 1px solid var(--line) }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r) }
+.stage { display: grid; gap: 14px 18px; align-items: start;
+  grid-template-columns: minmax(0, .58fr) minmax(0, 1fr) 330px;
+  grid-template-areas: "top pov ctrl" "tr tr ctrl" }
+.top-box { grid-area: top; aspect-ratio: 30 / 48 }
+.povs { grid-area: pov; display: flex; flex-direction: column; gap: 12px; min-width: 0 }
+.transport { grid-area: tr }
+.controls { grid-area: ctrl }
+@media (max-width: 1150px) { .stage { grid-template-columns: minmax(0, .58fr) minmax(0, 1fr); grid-template-areas: "top pov" "tr tr" "ctrl ctrl" } }
+@media (max-width: 640px) { .stage { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "pov" "tr" "ctrl" }
+  .top-box { width: min(100%, calc(72vh * 30 / 48)); justify-self: center } }
+.canvas-box { position: relative; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); background: #6f8a55 }
+.canvas-box canvas { display: block; width: 100%; height: 100% }
+.pov-box { aspect-ratio: 16 / 9; background: #9fb6c9 }
+.cap { position: absolute; left: 10px; top: 8px; font: 500 11px/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: #fff; background: rgba(10,14,18,.55); padding: 5px 7px; border-radius: 4px; pointer-events: none }
+
+.transport { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 10px 12px }
+.transport input[type=range] { flex: 1 1 220px; min-width: 0 }
+.tread { font: 500 14px var(--f-mono); font-variant-numeric: tabular-nums; min-width: 9ch }
+button, select { font: 500 14px var(--f-body); color: var(--ink); background: var(--sunk); border: 1px solid var(--line); border-radius: 5px; padding: 7px 12px; cursor: pointer }
+button:hover, select:hover { border-color: var(--muted) }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; min-width: 84px }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+label.chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer }
+input[type=range] { accent-color: var(--accent) }
+input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px }
+
+.controls { padding: 16px; display: flex; flex-direction: column; gap: 16px }
+.group { display: flex; flex-direction: column; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line) }
+.group:first-of-type { border-top: 0; padding-top: 0 }
+.field { display: flex; flex-direction: column; gap: 4px }
+.field .row { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px }
+.field .val { font: 500 13px var(--f-mono); font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap }
+.field .hint { font-size: 12px; color: var(--muted) }
+.seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 5px; overflow: hidden }
+.seg button { border: 0; border-radius: 0; background: var(--sunk); font-size: 13px; padding: 8px 6px }
+.seg button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); font-weight: 600 }
+.btnrow { display: flex; gap: 8px; flex-wrap: wrap }
+
+/* crash data */
+.data { padding: 18px; display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px }
+@media (max-width: 800px) { .data { grid-template-columns: minmax(0, 1fr) } }
+.verdict { display: flex; flex-direction: column; gap: 10px }
+.pill { align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; font: 600 12px/1 var(--f-body); padding: 6px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--sunk) }
+.dot { width: 9px; height: 9px; border-radius: 50% }
+.big { font: 600 44px/1 var(--f-display); font-variant-numeric: tabular-nums }
+.big small { font-size: 18px; color: var(--muted); font-weight: 500; margin-left: 4px }
+.sev { font-size: 13px; color: var(--muted) }
+.sev b { font-weight: 600 }
+.grid-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0 24px }
+.stat { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; min-width: 0 }
+.stat span:first-child { color: var(--muted) }
+.stat span:last-child { font-family: var(--f-mono); font-size: 13px; font-variant-numeric: tabular-nums; text-align: right }
+
+/* gallery */
+.sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px 20px }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px }
+.card { display: grid; grid-template-columns: 34% minmax(0, 1fr); overflow: hidden; cursor: pointer; text-align: left; padding: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); font: inherit; color: inherit }
+.card:hover { border-color: var(--muted) }
+.card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) }
+.card canvas { display: block; width: 100%; height: 100%; min-height: 220px; background: #6f8a55 }
+.card .body { padding: 12px 14px 14px; min-width: 0; display: flex; flex-direction: column; gap: 8px }
+.card .tag { display: inline-flex; align-items: center; gap: 6px; font: 500 11px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.card p { font-size: 13px; color: var(--muted) }
+.kv { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding-top: 8px; border-top: 1px solid var(--line) }
+.kv div { display: flex; flex-direction: column; gap: 2px; font-size: 11.5px; color: var(--muted) }
+.kv b { font: 500 14px var(--f-mono); color: var(--ink); font-variant-numeric: tabular-nums }
+
+/* sweep chart */
+.chart-panel { padding: 18px; display: flex; flex-direction: column; gap: 12px }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink) }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px }
+.chart-wrap { position: relative; overflow-x: auto }
+#sweep { display: block; width: 100%; min-width: 560px; height: 300px }
+#sweep text { fill: var(--muted); font: 11px var(--f-mono) }
+.tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 7px 9px; font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,.18); white-space: nowrap }
+.tip b { font-family: var(--f-mono); font-weight: 500 }
+details { font-size: 13px }
+details summary { cursor: pointer; color: var(--muted) }
+.tbl-wrap { overflow-x: auto; max-height: 280px; margin-top: 8px }
+table { border-collapse: collapse; width: 100%; font-size: 13px }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap }
+td.n, th.n { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums }
+th { color: var(--muted); font-weight: 500 }
+
+.notes { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px }
+@media (max-width: 900px) { .notes { grid-template-columns: minmax(0, 1fr) } }
+.notes .panel { padding: 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+.notes ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; color: var(--muted); max-width: 70ch }
+.progress { font: 12px var(--f-mono); color: var(--muted) }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Two-vehicle collision model · north–south residential street</div>
+      <h1>Driveway Collision Simulator</h1>
+      <p class="lede">A black Honda Fit heads south on a residential street lined with parked cars. A white Ford F-250 backs out of a driveway between two of them, swinging its rear north so it can drive off southbound. Set the speeds and timing, then watch the crash from above and from each driver's seat.</p>
+    </div>
+    <div class="legend-cars">
+      <span><i class="sw" style="background:#141518"></i>Honda Fit · 2,670 lb</span>
+      <span><i class="sw" style="background:#f3f3f0"></i>Ford F-250 · 7,410 lb + payload</span>
+    </div>
+  </header>
+
+  <section class="stage">
+    <div class="canvas-box top-box"><canvas id="top" aria-label="Top-down view of the north–south street, the driveway and both vehicles"></canvas><span class="cap">Overhead</span></div>
+    <div class="povs">
+      <div class="canvas-box pov-box"><canvas id="povFit" aria-label="View from the Honda Fit driver's seat"></canvas><span class="cap">Honda Fit · driver's eyes</span></div>
+      <div class="canvas-box pov-box"><canvas id="povTruck" aria-label="View from the F-250 driver's seat"></canvas><span class="cap" id="truckCap">F-250 · driver's eyes</span></div>
+    </div>
+    <div class="panel transport">
+      <button class="primary" id="play">Pause</button>
+      <button id="restart">Restart</button>
+      <button id="toImpact">Jump to impact</button>
+      <input type="range" id="scrub" min="0" max="10" step="0.005" value="0" aria-label="Simulation time">
+      <span class="tread" id="tread">t = 0.00 s</span>
+      <select id="rate" aria-label="Playback speed">
+        <option value="1">1× speed</option><option value="0.5">½× speed</option><option value="0.25">¼× speed</option><option value="0.1">⅒× speed</option>
+      </select>
+      <label class="chk"><input type="checkbox" id="slowmo" checked>Slow motion at impact</label>
+    </div>
+
+    <aside class="panel controls" aria-label="Simulation settings">
+      <div class="group">
+        <h3>Honda Fit</h3>
+        <div class="field"><div class="row"><label for="fitMph">Speed on the street</label><span class="val" id="fitMphV"></span></div>
+          <input type="range" id="fitMph" min="20" max="30" step="0.5" value="25"></div>
+        <label class="chk"><input type="checkbox" id="fitBrakes">Driver brakes after seeing the truck enter the street</label>
+        <div class="field" id="prtField"><div class="row"><label for="prt">Perception–reaction time</label><span class="val" id="prtV"></span></div>
+          <input type="range" id="prt" min="0.75" max="2.5" step="0.05" value="1.5"></div>
+      </div>
+      <div class="group">
+        <h3>Ford F-250</h3>
+        <div class="field"><div class="row"><label for="truckStart">Starts backing at</label><span class="val" id="truckStartV"></span></div>
+          <input type="range" id="truckStart" min="0" max="10" step="0.05" value="3">
+          <span class="hint" id="startHint"></span></div>
+        <div class="field"><div class="row"><label for="startBack">Rear bumper starts</label><span class="val" id="startBackV"></span></div>
+          <input type="range" id="startBack" min="4" max="15" step="0.5" value="4">
+          <span class="hint">Starting farther up the driveway gives the truck room to build speed before it reaches the street.</span></div>
+        <div class="field"><div class="row"><label for="truckMph">Top backing speed</label><span class="val" id="truckMphV"></span></div>
+          <input type="range" id="truckMph" min="2" max="15" step="0.5" value="5"></div>
+        <div class="field"><div class="row"><label for="truckAccel">How hard the driver accelerates</label><span class="val" id="truckAccelV"></span></div>
+          <input type="range" id="truckAccel" min="0.8" max="4" step="0.1" value="1.6">
+          <span class="hint">About 1 m/s² is a careful driver; a heavy foot on a diesel in reverse gives 3–4. The truck only reaches its top speed if it has room before the turn.</span></div>
+        <div class="field"><span class="row">Truck driver</span>
+          <div class="seg" role="group" aria-label="Truck driver behaviour">
+            <button id="modeStop" aria-pressed="true">Stops partway</button>
+            <button id="modeGo" aria-pressed="false">Backs all the way out</button>
+          </div>
+          <span class="hint">The truck backs straight out past the parked cars, then swings its rear north. Backing all the way out, it stops just short of the cars parked across the street, angled to pull forward and drive south.</span></div>
+        <div class="field" id="stopField"><div class="row"><label for="stopDeg">Stops after turning</label><span class="val" id="stopDegV"></span></div>
+          <input type="range" id="stopDeg" min="15" max="80" step="1" value="45"></div>
+        <div class="field"><div class="row"><label for="payload">Load in the bed</label><span class="val" id="payloadV"></span></div>
+          <input type="range" id="payload" min="0" max="1000" step="50" value="0"></div>
+      </div>
+      <div class="group">
+        <div class="field"><label for="truckView">F-250 driver is looking</label>
+          <select id="truckView"><option value="auto">Over the right shoulder when reversing</option><option value="fwd">Forward through the windshield</option></select></div>
+        <div class="btnrow"><button id="random">Random timing</button></div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="panel data" aria-label="Crash data for the current run">
+    <div class="verdict">
+      <div class="eyebrow">Crash data · this run</div>
+      <span class="pill" id="kind"><i class="dot"></i><span>—</span></span>
+      <div><div class="big" id="dvBig">—</div><div class="sev" id="sev"></div></div>
+      <p id="summary" style="font-size:13.5px;color:var(--muted)"></p>
+    </div>
+    <div class="grid-stats" id="stats"></div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:12px">
+    <div class="sec-head">
+      <div><div class="eyebrow">Simulated runs</div><h2>Where the vehicles came to rest</h2></div>
+      <p class="lede" style="margin:0;max-width:60ch">Each card is a full simulation. Dashed outlines mark the vehicles at first contact, solid shapes mark where they stopped, and the thin lines trace each vehicle's centre of mass between the two. Select a card to replay it above.</p>
+    </div>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section class="panel chart-panel">
+    <div class="sec-head">
+      <div><div class="eyebrow">Timing sweep · current settings</div><h2>How the truck's start time changes the crash</h2></div>
+      <span class="progress" id="sweepProg"></span>
+    </div>
+    <p class="lede" style="margin:0">Every dot is a separate run with all settings as above except the time the truck starts backing. The height is the Fit's delta-V, the change in velocity its occupants feel during the crash pulse. Select a dot to load that run.</p>
+    <div class="chart-legend" id="sweepLegend"></div>
+    <div class="chart-wrap"><svg id="sweep" role="img" aria-label="Fit delta-V against truck start time"></svg><div class="tip" id="tip" hidden></div></div>
+    <details><summary>Show the sweep as a table</summary><div class="tbl-wrap"><table id="sweepTbl"></table></div></details>
+  </section>
+
+  <section class="notes">
+    <div class="panel">
+      <h3>Vehicles as simulated</h3>
+      <div class="tbl-wrap" style="max-height:none;margin:0">
+      <table>
+        <thead><tr><th></th><th class="n">Length</th><th class="n">Width</th><th class="n">Height</th><th class="n">Wheelbase</th><th class="n">Weight</th></tr></thead>
+        <tbody id="specs"></tbody>
+      </table></div>
+      <p style="font-size:12.5px;color:var(--muted)">Dimensions follow a third-generation Fit and a Super Duty crew cab with the 6¾ ft bed. Weights are curb weight plus one driver; the F-250 adds whatever is in the bed. Weight distribution sets each axle's tire load.</p>
+    </div>
+    <div class="panel">
+      <h3>How the model works</h3>
+      <ul>
+        <li>Each vehicle is a rigid body with mass, yaw inertia and four tires on dry asphalt (μ = 0.75). Tires follow a slip-angle law that saturates at the friction limit, with ABS braking.</li>
+        <li>When the bodies overlap, a crush spring with damping (restitution about 0.16) pushes them apart at each penetrating corner, with sheet-metal friction along the surface. That gives a 70–120 ms crash pulse, a delta-V and a crush depth.</li>
+        <li>The truck backs straight out, then turns at full lock (about a 6 m radius at the rear axle) and straightens up in the southbound lane. The truck driver brakes 0.5 s after impact. The Fit driver brakes 0.8 s after impact unless already braking.</li>
+        <li>The street is 36 ft curb to curb, with cars parked along both curbs. They are physical bodies with their brakes set, so they block both drivers' view and can be shoved if hit.</li>
+        <li>It is a flat, 2D model: no pitch, roll or rollover, no lawn or curb effects, and no deformation changing the vehicle shapes. Use it to compare scenarios, not to reconstruct a real crash.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+/*ENGINE*/
+</script>
+<script>
+/*APP*/
+</script>
