@@ -3,22 +3,26 @@
 A browser-based, two-vehicle crash simulator. A white Ford F-250 Super Duty backs
 out of a driveway, between two parked cars, onto a north–south residential street lined
 with parked cars. A black Honda Fit is heading south. The page shows an
-overhead view, a view from each driver's seat, nine preset runs showing where
+overhead view, a view from each driver's seat, twelve preset runs showing where
 the vehicles came to rest, and a sweep of how the truck's start time changes
 the outcome.
 
 ## Study case
 
-The presets and the in-page checks cover only crashes where the right-front
-quadrant of the Fit (front half, passenger side) contacts the rear bumper of the
-F-250 Super Duty. "Rear bumper" includes its wraparound corners: the crash
+The presets and the in-page checks cover only crashes where the rear bumper of
+the F-250 Super Duty contacts the right front quarter panel of the Fit: the
+fender ahead of the front door (`FIT_FENDER_REAR`), including where it wraps the
+front right corner (the outer `FIT_CORNER_WRAP` of the front face). The passenger
+door is not touched. "Rear bumper" includes its wraparound corners: the crash
 pulse's force-weighted contact point lies within 0.4 m (16 in) of the truck's
-rear face (`REAR_BUMPER_DEPTH` in `src/engine.js`). Every run reports
-`inScope`; the page marks runs outside the case.
+rear face (`REAR_BUMPER_DEPTH` in `src/engine.js`). Every run reports `inScope`;
+the page marks runs outside the case.
 
 These crashes happen in two ways. Either the truck stops straight with its rear
-bumper about 2.8–3.3 m past the curb, or it is still backing straight out when
-the Fit arrives. Once the truck starts turning, the Fit hits its side instead.
+bumper about 2.6–3.4 m past the curb and the Fit's right front corner runs into
+it, or the truck is still backing straight out as the Fit passes and its bumper
+lands on the quarter panel. Once the truck starts turning, the Fit hits its side
+instead.
 
 Open `dist/index.html` in a browser to run it. There are no dependencies
 beyond a web font.
@@ -48,6 +52,11 @@ node scripts/sweep.js '{"truckMph":15,"truckAccel":4,"startBack":12}' '[5,7,0.1]
 - Overlapping bodies are pushed apart by a damped crush spring at each
   penetrating corner (restitution about 0.16), plus sheet-metal friction. That
   gives a crash pulse, delta-V, peak g and crush depth.
+- Beyond the west sidewalk the driveway and lot fall away from the street at 10°
+  (`SCENE.slopeDeg`). Gravity acts on each wheel on the slope, so the truck backs
+  out uphill. The driver adds throttle for the climb with a 0.5 s lag. The truck
+  is rear-wheel drive, so its tires limit it to about 1.5 m/s² on the slope. The
+  driver views tip the truck nose-down while its front wheels are on the slope.
 - The street is 36 ft curb to curb, with parking lanes on both sides. The 51
   parked cars are physical bodies with their brakes set.
 - The F-250 Super Duty is a crew cab with the 6¾ ft box: 250 in long, 80 in wide,
@@ -55,5 +64,6 @@ node scripts/sweep.js '{"truckMph":15,"truckAccel":4,"startBack":12}' '[5,7,0.1]
 - The truck either backs straight out and stops a set distance past the curb,
   or clears the parked cars, turns at full lock so its rear swings north, and
   stops short of the cars across the street, ready to pull forward and drive south.
-- The model has no pitch, roll or rollover, and no lawn or curb effects. Use it
+- Apart from the tilt shown in the driver views, the model is 2D: no roll or
+  rollover, and no curb effects. Use it
   to compare scenarios, not to reconstruct a real crash.

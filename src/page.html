@@ -141,7 +141,7 @@ th { color: var(--muted); font-weight: 500 }
     <div>
       <div class="eyebrow">Two-vehicle collision model · north–south residential street</div>
       <h1>Driveway Collision Simulator</h1>
-      <p class="lede"><b>Study case:</b> the right-front quadrant of the Fit (front half, passenger side) contacts the rear bumper of the F-250 Super Duty, including the bumper's wraparound corners (within 0.4 m, 16 in, of the truck's rear face).</p>
+      <p class="lede"><b>Study case:</b> the rear bumper of the F-250 Super Duty, including its wraparound corners (within 0.4 m, 16 in, of the truck's rear face), contacts the right front quarter panel of the Fit: the fender ahead of the front door, including where it wraps the front right corner. The passenger door is not touched. The driveway drops away from the street at 10° once past the sidewalk, so the truck backs uphill until its rear wheels reach the sidewalk.</p>
       <p class="lede">A black Honda Fit heads south on a residential street lined with parked cars. A white Ford F-250 Super Duty backs out of a driveway between two of them, swinging its rear north so it can drive off southbound. Set the speeds and timing, then watch the crash from above and from each driver's seat.</p>
     </div>
     <div class="legend-cars">
@@ -225,7 +225,7 @@ th { color: var(--muted); font-weight: 500 }
   <section style="display:flex;flex-direction:column;gap:12px">
     <div class="sec-head">
       <div><div class="eyebrow">Simulated runs</div><h2>Where the vehicles came to rest</h2></div>
-      <p class="lede" style="margin:0;max-width:60ch">Every run here has the Fit's right-front quadrant striking the Super Duty's rear bumper. Each card is a full simulation. Dashed outlines mark the vehicles at first contact, solid shapes mark where they stopped, and the thin lines trace each vehicle's centre of mass between the two. Select a card to replay it above.</p>
+      <p class="lede" style="margin:0;max-width:60ch">Every run here has the Super Duty's rear bumper meeting the Fit's right front quarter panel, at the front corner or along the fender. Each card is a full simulation. Dashed outlines mark the vehicles at first contact, solid shapes mark where they stopped, and the thin lines trace each vehicle's centre of mass between the two. Select a card to replay it above.</p>
     </div>
     <div class="gallery" id="gallery"></div>
   </section>
@@ -258,7 +258,8 @@ th { color: var(--muted); font-weight: 500 }
         <li>When the bodies overlap, a crush spring with damping (restitution about 0.16) pushes them apart at each penetrating corner, with sheet-metal friction along the surface. That gives a 70–120 ms crash pulse, a delta-V and a crush depth.</li>
         <li>The truck backs straight out, then turns at full lock (about a 6 m radius at the rear axle) and straightens up in the southbound lane. The truck driver brakes 0.5 s after impact. The Fit driver brakes 0.8 s after impact unless already braking.</li>
         <li>The street is 36 ft curb to curb, with cars parked along both curbs. They are physical bodies with their brakes set, so they block both drivers' view and can be shoved if hit.</li>
-        <li>It is a flat, 2D model: no pitch, roll or rollover, no lawn or curb effects, and no deformation changing the vehicle shapes. Use it to compare scenarios, not to reconstruct a real crash.</li>
+        <li>Beyond the sidewalk the driveway falls away from the street at 10°. Gravity pulls each wheel on the slope downhill, so the truck backs out uphill. The driver adds throttle for the climb about half a second late. The truck is rear-wheel drive, so on the slope its rear tires limit it to about 1.5 m/s² (0.15 g). The driver views tip the truck nose-down while its front wheels are on the slope.</li>
+        <li>Apart from that tilt in the driver views, it is a 2D model: no roll or rollover, no curb effects, and no deformation changing the vehicle shapes. Every crash in the study case happens with the truck level, its front wheels already on the flat sidewalk. Use it to compare scenarios, not to reconstruct a real crash.</li>
       </ul>
     </div>
   </section>

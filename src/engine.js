@@ -10,8 +10,16 @@ const SCENE = {
   fitLaneY: 1.65,         // southbound lane centre
   parkY: 4.3,             // centre line of cars parked along each curb
   parkInner: 3.35,        // street-side edge of the parked cars
-  fitStartX: -110
+  fitStartX: -110,
+  // the driveway (and the lot it serves) drops away from the street once past the sidewalk
+  slopeY0: 8.1,           // = walkS1, back edge of the west sidewalk
+  slopeDeg: 10
 };
+const SLOPE_TAN = Math.tan(SCENE.slopeDeg * Math.PI / 180), SLOPE_SIN = Math.sin(SCENE.slopeDeg * Math.PI / 180);
+// ground height (m, up +) at a world point: flat street and sidewalk, 10° downhill beyond the west sidewalk
+function groundZ(x, y) { return y > SCENE.slopeY0 ? -(y - SCENE.slopeY0) * SLOPE_TAN : 0; }
+// downhill pull along the ground on a wheel carrying load N (N), as [fx, fy]
+function gradeForce(x, y, N) { return y > SCENE.slopeY0 ? [0, N * SLOPE_SIN] : [0, 0]; }
 
 // ---- parked cars lining both curbs (deterministic layout) ----
 const PARK_TYPES = [
@@ -64,6 +72,10 @@ const VEH = {
 
 // contact within this distance of the truck's rear face counts as the rear bumper (bumper plus its wraparound corner)
 const REAR_BUMPER_DEPTH = 0.4;
+// Fit body landmarks, metres from its centre along its length (front +)
+const FIT_FENDER_REAR = 0.85;  // rear edge of the front fender / A-pillar base
+const FIT_B_PILLAR = -0.2;     // rear edge of the front door
+const FIT_CORNER_WRAP = 0.30;  // the quarter panel's share of the front face, measured in from the right side
 const MU_ROAD = 0.75;      // dry asphalt
 const MU_BODY = 0.35;      // sheet metal on sheet metal
 const K_CRUSH = 2.6e5;     // N/m per contacting corner (≈ 5.2e5 N/m face-to-face)
@@ -137,6 +149,14 @@ function tireForces(B, acc) {
     const isDriven = (B.spec.driven === 'front') === wh.front;
     let Fl = isDriven ? B.drive / 2 : 0;
     Fl -= (B.brake * 0.9 * Fmax + 0.015 * wh.N) * Math.tanh(vl / 0.15);
+    // on the driveway slope gravity pulls the wheel downhill; applied straight to the body
+    const [gx, gy] = gradeForce(px, py, wh.N);
+    if (gx || gy) {
+      applyForce(acc, B, px, py, gx, gy);
+      // brakes held at a standstill resist the pull without creeping (static friction)
+      const gl = gx * fx + gy * fy;
+      if (B.brake > 0.2) Fl -= Math.max(-B.brake * 0.9 * Fmax, Math.min(B.brake * 0.9 * Fmax, gl)) * Math.max(0, 1 - Math.abs(vl) / 0.15);
+    }
     // ABS keeps wheels rolling: lateral grip has priority, braking uses what is left
     const room = Math.sqrt(Math.max(0, Fmax * Fmax - Ft * Ft));
     if (Math.abs(Fl) > room) Fl = Math.sign(Fl) * room;
@@ -199,7 +219,7 @@ function regionName(B, px, py, isTruck) {
   const frac = (u + hl) / (2 * hl); // 0 rear → 1 front
   let part;
   if (isTruck) part = frac < 0.12 ? 'rear of bed' : frac < 0.42 ? 'bed' : frac < 0.75 ? 'crew cab doors' : 'front fender';
-  else part = frac < 0.25 ? 'rear quarter' : frac < 0.5 ? 'rear door' : frac < 0.75 ? 'front door' : 'front fender';
+  else part = u > FIT_FENDER_REAR ? 'front quarter panel' : u > FIT_B_PILLAR ? 'front door' : u > -1.1 ? 'rear door' : 'rear quarter';
   return `${sideName}, ${part}`;
 }
 
@@ -270,6 +290,7 @@ function simulate(p, opts = {}) {
   const accel = p.truckAccel || trSpec.maxAccel;
   let turning = false;
   let restT = null;
+  let gradeFelt = 0; // the truck driver's throttle allowance for the slope, lagging the slope itself
 
   const rearOf = B => { const hl = B.spec.L / 2; return [B.x + (B.cg - hl) * Math.cos(B.th), B.y + (B.cg - hl) * Math.sin(B.th)]; };
 
@@ -317,8 +338,13 @@ function simulate(p, opts = {}) {
       if (remain <= 0.03 && Math.abs(trVl) < 0.35) truckStopped = true;
       // reversing: desired longitudinal velocity is negative
       const err = -vDes - trVl;
-      const F = tr.m * Math.max(-3, Math.min(3, 2.5 * err));
-      if (F < 0) { tr.drive = Math.max(F, -tr.m * accel); tr.brake = 0; }
+      // the slope pulls the truck forward (toward the house); the driver adds throttle for it, with a lag
+      let gL = 0;
+      { const c = Math.cos(tr.th), s = Math.sin(tr.th);
+        for (const wh of tr.wheels) { const [gx, gy] = gradeForce(tr.x + wh.lx * c - wh.ly * s, tr.y + wh.lx * s + wh.ly * c, wh.N); gL += gx * c + gy * s; } }
+      gradeFelt += (gL - gradeFelt) * Math.min(1, dt / 0.5);
+      const F = tr.m * Math.max(-3, Math.min(3, 2.5 * err)) - gradeFelt;
+      if (F < 0) { tr.drive = Math.max(F, -tr.m * accel - Math.max(0, gradeFelt)); tr.brake = 0; }
       else { tr.drive = 0; tr.brake = Math.min(1, F / (MU_ROAD * tr.m * G)); }
       if (truckStopped) { tr.drive = 0; tr.brake = 1; }
     }
@@ -432,10 +458,11 @@ function simulate(p, opts = {}) {
       trRotDeg: (tr.th - impact.trPose.th) * 180 / Math.PI
     });
     // refine kind: if the truck was moving but the Fit's front face hit the truck's side, it's a Fit-strikes-moving-truck case
-    // study case: the Fit's right-front quadrant against the truck's rear bumper
+    // study case: the Fit's right front quarter panel (the fender, ahead of the front door, including where it
+    // wraps the front-right corner) against the truck's rear bumper
     const [fu, fv] = toLocal(fitAtImpact, cx, cy), [tu, tv] = toLocal(trAtImpact, cx, cy);
     result.fitLocal = [fu, fv]; result.trLocal = [tu, tv];
-    result.inScope = fu > 0 && fv > 0 && tu < -trAtImpact.spec.L / 2 + REAR_BUMPER_DEPTH && Math.abs(tv) < trAtImpact.spec.W / 2 + 0.15;
+    result.inScope = fu > FIT_FENDER_REAR && fv > fitAtImpact.spec.W / 2 - FIT_CORNER_WRAP && tu < -trAtImpact.spec.L / 2 + REAR_BUMPER_DEPTH && Math.abs(tv) < trAtImpact.spec.W / 2 + 0.15;
     const fitFront = /front bumper/.test(result.zoneFit), trRear = /rear bumper/.test(result.zoneTr);
     let rel = Math.abs(((impact.trPose.th - impact.fitPose.th) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI) * 180 / Math.PI;
     result.angleDeg = rel; // 0 = both pointing the same way
@@ -470,4 +497,4 @@ function clock(J, th) {
   return h;
 }
 
-if (typeof module !== 'undefined') module.exports = { simulate, VEH, SCENE, MPH, boxCorners, makeBody, PARKED };
+if (typeof module !== 'undefined') module.exports = { groundZ, simulate, VEH, SCENE, MPH, boxCorners, makeBody, PARKED };
