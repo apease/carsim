@@ -23,8 +23,13 @@ crashes are close to head-on: the Fit's right front corner meets the bumper of a
 truck that is stopped or still turning. The rest happen when the Fit has nearly
 passed and the swinging bumper catches the side of the quarter panel.
 
-Open `dist/index.html` in a browser to run it. There are no dependencies
-beyond a web font.
+**Run it in your browser: <https://apease.github.io/carsim/>** (nothing to
+install). The site is rebuilt from `main` on every push by
+`.github/workflows/pages.yml`, and the videos are also served at
+`https://apease.github.io/carsim/videos/<file>.mp4`.
+
+To run it locally, open `dist/index.html` in a browser. There are no
+dependencies beyond a web font.
 
 ## Videos
 
