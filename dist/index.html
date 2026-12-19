@@ -840,7 +840,8 @@ const PRESETS = [
 ];
 
 // ---------- state ----------
-const S = { p: Object.assign({}, PRESETS[0].p), res: null, t: 0, playing: true, active: 'stop25', last: 0 };
+const DEFAULT_PRESET = 'ten20';
+const S = { p: Object.assign({}, PRESETS.find(pr => pr.id === DEFAULT_PRESET).p), res: null, t: 0, playing: true, active: DEFAULT_PRESET, last: 0 };
 
 // ---------- helpers ----------
 function hexRgb(h) { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
