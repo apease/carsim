@@ -26,6 +26,27 @@ passed and the swinging bumper catches the side of the quarter panel.
 Open `dist/index.html` in a browser to run it. There are no dependencies
 beyond a web font.
 
+## Videos
+
+Each preset run is recorded as a 1080p MP4 (about 20 s, 2 MB). The overhead view
+is on the left and the Fit and truck drivers' views are on the right. Playback
+drops to 5× slow motion from half a second before impact.
+
+| Run | Video |
+|---|---|
+| Truck stopped mid-turn, Fit at 25 mph | [stop25-truck-stopped-mid-turn-fit-25mph.mp4](videos/stop25-truck-stopped-mid-turn-fit-25mph.mp4) |
+| Stopped truck, Fit at 30 mph | [stop30-stopped-truck-fit-30mph.mp4](videos/stop30-stopped-truck-fit-30mph.mp4) |
+| Stopped truck, Fit at 30 mph brakes | [stop30b-stopped-truck-fit-30mph-brakes.mp4](videos/stop30b-stopped-truck-fit-30mph-brakes.mp4) |
+| Stopped truck, Fit at 20 mph | [stop20-stopped-truck-fit-20mph.mp4](videos/stop20-stopped-truck-fit-20mph.mp4) |
+| Truck still rolling as the Fit arrives | [stopping20-truck-still-rolling-fit-20mph.mp4](videos/stopping20-truck-still-rolling-fit-20mph.mp4) |
+| Truck turning at 5 mph, Fit at 25 mph | [moving25-truck-turning-5mph-fit-25mph.mp4](videos/moving25-truck-turning-5mph-fit-25mph.mp4) |
+| Truck turning at 8 mph, Fit at 30 mph | [moving30-truck-turning-8mph-fit-30mph.mp4](videos/moving30-truck-turning-8mph-fit-30mph.mp4) |
+| Truck turning at 10 mph, Fit at 20 mph | [ten20-truck-turning-10mph-fit-20mph.mp4](videos/ten20-truck-turning-10mph-fit-20mph.mp4) |
+| Truck backing at 15 mph, Fit at 25 mph | [fifteen25-truck-backing-15mph-fit-25mph.mp4](videos/fifteen25-truck-backing-15mph-fit-25mph.mp4) |
+| Bumper on the quarter panel, Fit at 20 mph | [qp20-bumper-on-quarter-panel-fit-20mph.mp4](videos/qp20-bumper-on-quarter-panel-fit-20mph.mp4) |
+| Bumper on the quarter panel, truck at 10 mph | [qp25-bumper-on-quarter-panel-truck-10mph.mp4](videos/qp25-bumper-on-quarter-panel-truck-10mph.mp4) |
+| Bumper on the quarter panel, Fit at 30 mph | [qp30-bumper-on-quarter-panel-fit-30mph.mp4](videos/qp30-bumper-on-quarter-panel-fit-30mph.mp4) |
+
 ## Layout
 
 | Path | What it is |
