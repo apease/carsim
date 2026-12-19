@@ -145,7 +145,7 @@ th { color: var(--muted); font-weight: 500 }
       <div class="eyebrow">Two-vehicle collision model · north–south residential street</div>
       <h1>Driveway Collision Simulator</h1>
       <p class="lede"><b>Study case:</b> the rear bumper of the F-250 Super Duty, including its wraparound corners (within 0.4 m, 16 in, of the truck's rear face), contacts the right front quarter panel of the Fit: the fender ahead of the front door, including where it wraps the front right corner. The passenger door is not touched. The driveway drops away from the street at 10° once past the sidewalk, so the truck backs uphill until its rear wheels reach the sidewalk.</p>
-      <p class="lede">A black Honda Fit heads south on a residential street lined with parked cars. A white Ford F-250 Super Duty backs out of a driveway between two of them, swinging its rear north so it can drive off southbound. Set the speeds and timing, then watch the crash from above and from each driver's seat.</p>
+      <p class="lede">A black Honda Fit heads south on a residential street lined with parked cars. A white Ford F-250 Super Duty backs out of a driveway between two of them, turning at full lock as it backs so it ends up parallel to the street, facing south in the southbound lane, ready to drive off. Set the speeds and timing, then watch the crash from above and from each driver's seat.</p>
     </div>
     <div class="legend-cars">
       <span><i class="sw" style="background:#141518"></i>Honda Fit · 2,670 lb</span>
@@ -192,16 +192,16 @@ th { color: var(--muted); font-weight: 500 }
           <input type="range" id="truckMph" min="2" max="15" step="0.5" value="5"></div>
         <div class="field"><div class="row"><label for="truckAccel">How hard the driver accelerates</label><span class="val" id="truckAccelV"></span></div>
           <input type="range" id="truckAccel" min="0.8" max="4" step="0.1" value="1.6">
-          <span class="hint">About 1 m/s² is a careful driver; a heavy foot on a diesel in reverse gives 3–4. The truck only reaches its top speed if it has room before the turn.</span></div>
+          <span class="hint">About 1 m/s² is a careful driver; a heavy foot on a diesel in reverse gives 3–4. The driver slows to about 9 mph for the full-lock turn, so a faster setting only shows up on the driveway.</span></div>
         <div class="field"><span class="row">Truck driver</span>
           <div class="seg" role="group" aria-label="Truck driver behaviour">
             <button id="modeStop" aria-pressed="true">Stops in the lane</button>
             <button id="modeGo" aria-pressed="false">Backs all the way out</button>
           </div>
-          <span class="hint">Backing all the way out, the truck clears the parked cars, swings its rear north and stops short of the cars across the street, angled to pull forward and drive south.</span></div>
+          <span class="hint">Backing all the way out, the truck turns at full lock as its rear reaches the street and stops parallel to the curb in the southbound lane, facing south.</span></div>
         <div class="field" id="stopField"><div class="row"><label for="stopInto">Rear bumper stops past the curb</label><span class="val" id="stopIntoV"></span></div>
           <input type="range" id="stopInto" min="2" max="5.5" step="0.1" value="3">
-          <span class="hint">The driver backs straight out and stops. The Fit's right side passes 3.0 m (9.8 ft) past the curb and its centre line 3.85 m, so a bumper stopped between about 2.8 and 3.3 m meets the Fit's right front corner.</span></div>
+          <span class="hint">The driver follows the same turning path and stops once the rear corner is this far past the curb. The Fit's right side passes 3.0 m (9.8 ft) past the curb, so a truck stopped between about 2.7 and 3.6 m meets the Fit's right front corner.</span></div>
         <div class="field"><div class="row"><label for="payload">Load in the bed</label><span class="val" id="payloadV"></span></div>
           <input type="range" id="payload" min="0" max="1000" step="50" value="0"></div>
       </div>
@@ -259,10 +259,10 @@ th { color: var(--muted); font-weight: 500 }
       <ul>
         <li>Each vehicle is a rigid body with mass, yaw inertia and four tires on dry asphalt (μ = 0.75). Tires follow a slip-angle law that saturates at the friction limit, with ABS braking.</li>
         <li>When the bodies overlap, a crush spring with damping (restitution about 0.16) pushes them apart at each penetrating corner, with sheet-metal friction along the surface. That gives a 70–120 ms crash pulse, a delta-V and a crush depth.</li>
-        <li>The truck backs straight out, then turns at full lock (about a 6 m radius at the rear axle) and straightens up in the southbound lane. The truck driver brakes 0.5 s after impact. The Fit driver brakes 0.8 s after impact unless already braking.</li>
+        <li>The truck backs straight out of the driveway, starts turning at full lock (a 5.7 m radius at the rear axle) just before its rear reaches the curb, and straightens up parallel to the street in the southbound lane, facing south, within about 0.3 m of the lane centre. The rear clears the parked SUV north of the driveway by 9–33 cm. The driver takes the turn at about 9 mph (0.3 g sideways) and holds the line by steering for the radius still needed. The truck driver brakes 0.5 s after impact. The Fit driver brakes 0.8 s after impact unless already braking.</li>
         <li>The street is 36 ft curb to curb, with cars parked along both curbs. They are physical bodies with their brakes set, so they block both drivers' view and can be shoved if hit.</li>
         <li>Beyond the sidewalk the driveway falls away from the street at 10°. Gravity pulls each wheel on the slope downhill, so the truck backs out uphill. The driver adds throttle for the climb about half a second late. The truck is rear-wheel drive, so on the slope its rear tires limit it to about 1.5 m/s² (0.15 g). The driver views tip the truck nose-down while its front wheels are on the slope.</li>
-        <li>Apart from that tilt in the driver views, it is a 2D model: no roll or rollover, no curb effects, and no deformation changing the vehicle shapes. Every crash in the study case happens with the truck level, its front wheels already on the flat sidewalk. Use it to compare scenarios, not to reconstruct a real crash.</li>
+        <li>Apart from that tilt in the driver views, it is a 2D model: no roll or rollover, no curb effects, and no deformation changing the vehicle shapes. Use it to compare scenarios, not to reconstruct a real crash.</li>
       </ul>
     </div>
   </section>
@@ -560,6 +560,10 @@ function simulate(p, opts = {}) {
   const stopRearY = SCENE.curbS - (p.stopInto ?? 3.5);
   const accel = p.truckAccel || trSpec.maxAccel;
   let turning = false;
+  // fastest the driver takes the full-lock turn: about 0.3 g sideways (9 mph)
+  const vTurn = Math.sqrt(3.0 * R);
+  // unwinding the wheel at the end of the turn carries the truck a little further across; aim short of the lane centre by this much
+  const LANE_BIAS = 0.4;
   let restT = null;
   let gradeFelt = 0; // the truck driver's throttle allowance for the slope, lagging the slope itself
 
@@ -598,14 +602,26 @@ function simulate(p, opts = {}) {
     } else if (truckStopped) {
       tr.drive = 0; tr.brake = 1;
     } else {
-      if (!turning && rearY <= rearTurnY && p.truckMode !== 'stop') turning = true;
-      // steer to full lock, then unwind as the heading lines up with the street
-      const target = turning ? DMAX * Math.max(0, Math.min(1, tr.th / 0.3)) : 0;
+      // The driver backs straight, then turns so the truck ends parallel to the street, facing south,
+      // centred in the southbound lane. On an arc of radius r the rear axle drops r·sin(heading) toward
+      // the lane, so the turn starts when that equals the full-lock radius (a little early to allow for
+      // winding the wheel), and the steering then follows the radius still needed.
+      const raY = tr.y + tr.wheels[2].lx * Math.sin(tr.th);
+      const toLane = raY - (SCENE.fitLaneY + LANE_BIAS);
+      if (!turning && toLane <= R + Math.abs(trVl) * 0.26) turning = true;
+      let target = 0;
+      if (turning) {
+        const rReq = Math.max(0.05, toLane) / Math.max(0.05, Math.sin(tr.th));
+        target = Math.min(DMAX, Math.atan(trSpec.wheelbase / rReq)) * Math.max(0, Math.min(1, tr.th / Math.max(0.04, Math.abs(trVl) * 0.3 / R)));
+      }
       tr.steer += Math.max(-1.2 * dt, Math.min(1.2 * dt, target - tr.steer)) ;
       // stop for the turn angle reached, or before the rear reaches the cars parked across the street
-      const remain = p.truckMode === 'stop' ? Math.max(0, rearY - stopRearY)
-        : Math.min((turning ? 0 : Math.max(0, rearY - rearTurnY)) + R * Math.max(0, tr.th - thEnd), Math.max(0, rearMinY() - yFar));
-      const vDes = Math.min(backV, Math.sqrt(Math.max(0, 2 * Math.min(6, Math.max(2.5, 1.5 * accel)) * remain)));
+      const remain = p.truckMode === 'stop' ? Math.max(0, rearMinY() - stopRearY)
+        : Math.min((turning ? 0 : Math.max(0, toLane - R)) + R * Math.max(0, tr.th - thEnd), Math.max(0, rearMinY() - yFar));
+      const dec = Math.min(6, Math.max(2.5, 1.5 * accel));
+      // slow for the turn before starting it, then hold the turn speed
+      const vCap = turning ? Math.min(backV, vTurn) : Math.min(backV, Math.sqrt(vTurn * vTurn + 2 * dec * Math.max(0, toLane - R - Math.abs(trVl) * 0.26)));
+      const vDes = Math.min(vCap, Math.sqrt(Math.max(0, 2 * dec * remain)));
       if (remain <= 0.03 && Math.abs(trVl) < 0.35) truckStopped = true;
       // reversing: desired longitudinal velocity is negative
       const err = -vDes - trVl;
@@ -785,42 +801,42 @@ const KIND = {
 };
 
 const PRESETS = [
-  { id: 'stop25', title: 'Truck stopped with its bumper in the lane, Fit at 25 mph',
-    note: 'The truck climbs out of the driveway and stops with its rear bumper 3.0 m past the curb, just inside the Fit\u2019s path. The bumper\u2019s passenger-side corner meets the Fit\u2019s right front corner at full speed.',
-    p: { fitMph: 25, truckMode: 'stop', truckMph: 5, truckAccel: 1.6, stopInto: 3.0, fitBrakes: false, prt: 1.5, payload: 0, startBack: 4, truckStart: 2.0 } },
+  { id: 'stop25', title: 'Truck stopped mid-turn, Fit at 25 mph',
+    note: 'The truck has started its turn and stops with its rear corner 3.0 m past the curb, angled up the street. The Fit\u2019s right front corner runs into the bumper.',
+    p: { fitMph: 25, truckMode: 'stop', truckMph: 5, truckAccel: 1.6, stopInto: 3.0, fitBrakes: false, prt: 1.5, payload: 0, startBack: 4, truckStart: 2.5 } },
   { id: 'stop30', title: 'Stopped truck, Fit at 30 mph',
-    note: 'Same stopped truck, bumper 2.8 m past the curb. At 30 mph the Fit\u2019s right front corner and quarter panel take the hit.',
-    p: { fitMph: 30, truckMode: 'stop', truckMph: 5, truckAccel: 1.6, stopInto: 2.8, fitBrakes: false, prt: 1.5, payload: 0, startBack: 4, truckStart: 2.0 } },
+    note: 'Same stopped truck. At 30 mph the Fit\u2019s right front corner takes the hit.',
+    p: { fitMph: 30, truckMode: 'stop', truckMph: 5, truckAccel: 1.6, stopInto: 3.0, fitBrakes: false, prt: 1.5, payload: 0, startBack: 4, truckStart: 1.75 } },
   { id: 'stop30b', title: 'Stopped truck, Fit at 30 mph brakes',
-    note: 'The Fit driver brakes 1.5 s after the truck appears but is still doing about 24 mph at contact.',
-    p: { fitMph: 30, truckMode: 'stop', truckMph: 5, truckAccel: 1.6, stopInto: 2.8, fitBrakes: true, prt: 1.5, payload: 0, startBack: 4, truckStart: 2.0 } },
+    note: 'The Fit driver brakes 1.5 s after the truck appears and is down to about 22 mph at contact.',
+    p: { fitMph: 30, truckMode: 'stop', truckMph: 5, truckAccel: 1.6, stopInto: 3.0, fitBrakes: true, prt: 1.5, payload: 0, startBack: 4, truckStart: 1.5 } },
   { id: 'stop20', title: 'Stopped truck, Fit at 20 mph',
-    note: 'At 20 mph the Fit\u2019s right front corner hits the stopped truck\u2019s bumper corner.',
-    p: { fitMph: 20, truckMode: 'stop', truckMph: 5, truckAccel: 1.6, stopInto: 2.8, fitBrakes: false, prt: 1.5, payload: 0, startBack: 4, truckStart: 2.0 } },
+    note: 'At 20 mph the Fit\u2019s right front corner hits the stopped truck\u2019s bumper.',
+    p: { fitMph: 20, truckMode: 'stop', truckMph: 5, truckAccel: 1.6, stopInto: 3.0, fitBrakes: false, prt: 1.5, payload: 0, startBack: 4, truckStart: 3.75 } },
   { id: 'stopping20', title: 'Truck still rolling as the Fit arrives',
-    note: 'The truck driver is braking to stop 2.8 m past the curb and is still rolling at about 1.6 mph when the Fit\u2019s right front corner hits the bumper.',
-    p: { fitMph: 20, truckMode: 'stop', truckMph: 5, truckAccel: 1.6, stopInto: 2.8, fitBrakes: false, prt: 1.5, payload: 0, startBack: 4, truckStart: 7.25 } },
-  { id: 'moving25', title: 'Truck backing at 5 mph into the quarter panel, Fit at 25 mph',
-    note: 'The truck comes up the slope at a walking pace and its bumper corner catches the Fit\u2019s right front quarter panel just behind the headlight.',
-    p: { fitMph: 25, truckMode: 'continue', truckMph: 5, truckAccel: 1.6, stopInto: 3.0, fitBrakes: false, prt: 1.5, payload: 0, startBack: 4, truckStart: 5.22 } },
-  { id: 'moving30', title: 'Truck backing at 8 mph, Fit at 30 mph',
-    note: 'The bumper corner hits the right front quarter panel and the Fit carries on more than 60 ft before it stops.',
-    p: { fitMph: 30, truckMode: 'continue', truckMph: 8, truckAccel: 2.5, stopInto: 3.0, fitBrakes: false, prt: 1.5, payload: 0, startBack: 6, truckStart: 4.16 } },
-  { id: 'ten25', title: 'Truck backing at 10 mph, Fit at 25 mph',
-    note: 'The bumper lands squarely on the quarter panel. The Fit is turned 58\u00b0 and stops 17 ft on.',
-    p: { fitMph: 25, truckMode: 'continue', truckMph: 10, truckAccel: 3, stopInto: 3.0, fitBrakes: false, prt: 1.5, payload: 0, startBack: 8, truckStart: 5.68 } },
-  { id: 'ten20', title: 'Truck backing at 10 mph, Fit at 20 mph',
-    note: 'The bumper\u2019s passenger-side corner hits the quarter panel at 10 mph.',
-    p: { fitMph: 20, truckMode: 'continue', truckMph: 10, truckAccel: 3, stopInto: 3.0, fitBrakes: false, prt: 1.5, payload: 0, startBack: 8, truckStart: 8.06 } },
+    note: 'The truck driver is braking to a stop partway through the turn and is still rolling at about 1.6 mph at contact.',
+    p: { fitMph: 20, truckMode: 'stop', truckMph: 5, truckAccel: 1.6, stopInto: 3.0, fitBrakes: false, prt: 1.5, payload: 0, startBack: 4, truckStart: 7.0 } },
+  { id: 'moving25', title: 'Truck turning at 5 mph, Fit at 25 mph',
+    note: 'The truck\u2019s rear is swinging up the street toward the Fit as it turns, so the two meet nearly head-on, bumper to right front corner.',
+    p: { fitMph: 25, truckMode: 'continue', truckMph: 5, truckAccel: 1.6, stopInto: 3.0, fitBrakes: false, prt: 1.5, payload: 0, startBack: 4, truckStart: 4.1 } },
+  { id: 'moving30', title: 'Truck turning at 8 mph, Fit at 30 mph',
+    note: 'The hardest hit in the set: the Fit\u2019s right front corner meets the bumper of a truck backing toward it.',
+    p: { fitMph: 30, truckMode: 'continue', truckMph: 8, truckAccel: 2.5, stopInto: 3.0, fitBrakes: false, prt: 1.5, payload: 0, startBack: 6, truckStart: 3.52 } },
+  { id: 'ten20', title: 'Truck turning at 10 mph, Fit at 20 mph',
+    note: 'The truck takes the turn at about 10 mph and its bumper meets the Fit\u2019s right front corner.',
+    p: { fitMph: 20, truckMode: 'continue', truckMph: 10, truckAccel: 3, stopInto: 3.0, fitBrakes: false, prt: 1.5, payload: 0, startBack: 8, truckStart: 7.3 } },
   { id: 'fifteen25', title: 'Truck backing at 15 mph, Fit at 25 mph',
-    note: 'Starting 12 m down the slope with the pedal floored, the truck hits the quarter panel at 15 mph and pushes the Fit into a parked van.',
-    p: { fitMph: 25, truckMode: 'continue', truckMph: 15, truckAccel: 4, stopInto: 3.0, fitBrakes: false, prt: 1.5, payload: 0, startBack: 12, truckStart: 5.12 } },
-  { id: 'fifteen20', title: 'Truck backing at 15 mph, Fit at 20 mph',
-    note: 'The bumper corner catches the quarter panel at 15 mph, just ahead of the front wheel.',
-    p: { fitMph: 20, truckMode: 'continue', truckMph: 15, truckAccel: 4, stopInto: 3.0, fitBrakes: false, prt: 1.5, payload: 0, startBack: 12, truckStart: 7.56 } },
-  { id: 'fifteen30', title: 'Truck backing at 15 mph, Fit at 30 mph',
-    note: 'The hardest hit in the set. The Fit is turned 41\u00b0 and pushed into a parked van.',
-    p: { fitMph: 30, truckMode: 'continue', truckMph: 15, truckAccel: 4, stopInto: 3.0, fitBrakes: false, prt: 1.5, payload: 0, startBack: 12, truckStart: 3.5 } }
+    note: 'The truck reaches 15 mph on the driveway, but the driver has to slow to about 10 mph to make the full-lock turn, and that is its speed at contact.',
+    p: { fitMph: 25, truckMode: 'continue', truckMph: 15, truckAccel: 4, stopInto: 3.0, fitBrakes: false, prt: 1.5, payload: 0, startBack: 12, truckStart: 4.1 } },
+  { id: 'qp20', title: 'Truck\u2019s bumper on the Fit\u2019s quarter panel, Fit at 20 mph',
+    note: 'The Fit has nearly passed. The bumper\u2019s driver-side corner catches the right front quarter panel.',
+    p: { fitMph: 20, truckMode: 'continue', truckMph: 5, truckAccel: 1.6, stopInto: 3.0, fitBrakes: false, prt: 1.5, payload: 0, startBack: 4, truckStart: 7.64 } },
+  { id: 'qp25', title: 'Bumper on the quarter panel, truck at 10 mph',
+    note: 'The truck\u2019s bumper swings into the right front quarter panel as the Fit goes by at 25 mph.',
+    p: { fitMph: 25, truckMode: 'continue', truckMph: 10, truckAccel: 3, stopInto: 3.0, fitBrakes: false, prt: 1.5, payload: 0, startBack: 8, truckStart: 5.52 } },
+  { id: 'qp30', title: 'Bumper on the quarter panel, Fit at 30 mph',
+    note: 'The bumper catches the quarter panel and pushes the Fit into a parked sedan.',
+    p: { fitMph: 30, truckMode: 'continue', truckMph: 15, truckAccel: 4, stopInto: 3.0, fitBrakes: false, prt: 1.5, payload: 0, startBack: 12, truckStart: 3.1 } }
 ];
 
 // ---------- state ----------

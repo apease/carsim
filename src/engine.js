@@ -289,6 +289,10 @@ function simulate(p, opts = {}) {
   const stopRearY = SCENE.curbS - (p.stopInto ?? 3.5);
   const accel = p.truckAccel || trSpec.maxAccel;
   let turning = false;
+  // fastest the driver takes the full-lock turn: about 0.3 g sideways (9 mph)
+  const vTurn = Math.sqrt(3.0 * R);
+  // unwinding the wheel at the end of the turn carries the truck a little further across; aim short of the lane centre by this much
+  const LANE_BIAS = 0.4;
   let restT = null;
   let gradeFelt = 0; // the truck driver's throttle allowance for the slope, lagging the slope itself
 
@@ -327,14 +331,26 @@ function simulate(p, opts = {}) {
     } else if (truckStopped) {
       tr.drive = 0; tr.brake = 1;
     } else {
-      if (!turning && rearY <= rearTurnY && p.truckMode !== 'stop') turning = true;
-      // steer to full lock, then unwind as the heading lines up with the street
-      const target = turning ? DMAX * Math.max(0, Math.min(1, tr.th / 0.3)) : 0;
+      // The driver backs straight, then turns so the truck ends parallel to the street, facing south,
+      // centred in the southbound lane. On an arc of radius r the rear axle drops r·sin(heading) toward
+      // the lane, so the turn starts when that equals the full-lock radius (a little early to allow for
+      // winding the wheel), and the steering then follows the radius still needed.
+      const raY = tr.y + tr.wheels[2].lx * Math.sin(tr.th);
+      const toLane = raY - (SCENE.fitLaneY + LANE_BIAS);
+      if (!turning && toLane <= R + Math.abs(trVl) * 0.26) turning = true;
+      let target = 0;
+      if (turning) {
+        const rReq = Math.max(0.05, toLane) / Math.max(0.05, Math.sin(tr.th));
+        target = Math.min(DMAX, Math.atan(trSpec.wheelbase / rReq)) * Math.max(0, Math.min(1, tr.th / Math.max(0.04, Math.abs(trVl) * 0.3 / R)));
+      }
       tr.steer += Math.max(-1.2 * dt, Math.min(1.2 * dt, target - tr.steer)) ;
       // stop for the turn angle reached, or before the rear reaches the cars parked across the street
-      const remain = p.truckMode === 'stop' ? Math.max(0, rearY - stopRearY)
-        : Math.min((turning ? 0 : Math.max(0, rearY - rearTurnY)) + R * Math.max(0, tr.th - thEnd), Math.max(0, rearMinY() - yFar));
-      const vDes = Math.min(backV, Math.sqrt(Math.max(0, 2 * Math.min(6, Math.max(2.5, 1.5 * accel)) * remain)));
+      const remain = p.truckMode === 'stop' ? Math.max(0, rearMinY() - stopRearY)
+        : Math.min((turning ? 0 : Math.max(0, toLane - R)) + R * Math.max(0, tr.th - thEnd), Math.max(0, rearMinY() - yFar));
+      const dec = Math.min(6, Math.max(2.5, 1.5 * accel));
+      // slow for the turn before starting it, then hold the turn speed
+      const vCap = turning ? Math.min(backV, vTurn) : Math.min(backV, Math.sqrt(vTurn * vTurn + 2 * dec * Math.max(0, toLane - R - Math.abs(trVl) * 0.26)));
+      const vDes = Math.min(vCap, Math.sqrt(Math.max(0, 2 * dec * remain)));
       if (remain <= 0.03 && Math.abs(trVl) < 0.35) truckStopped = true;
       // reversing: desired longitudinal velocity is negative
       const err = -vDes - trVl;

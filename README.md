@@ -18,11 +18,10 @@ pulse's force-weighted contact point lies within 0.4 m (16 in) of the truck's
 rear face (`REAR_BUMPER_DEPTH` in `src/engine.js`). Every run reports `inScope`;
 the page marks runs outside the case.
 
-These crashes happen in two ways. Either the truck stops straight with its rear
-bumper about 2.6–3.4 m past the curb and the Fit's right front corner runs into
-it, or the truck is still backing straight out as the Fit passes and its bumper
-lands on the quarter panel. Once the truck starts turning, the Fit hits its side
-instead.
+The truck's path curves up the street toward the oncoming Fit, so most of these
+crashes are close to head-on: the Fit's right front corner meets the bumper of a
+truck that is stopped or still turning. The rest happen when the Fit has nearly
+passed and the swinging bumper catches the side of the quarter panel.
 
 Open `dist/index.html` in a browser to run it. There are no dependencies
 beyond a web font.
@@ -61,9 +60,12 @@ node scripts/sweep.js '{"truckMph":15,"truckAccel":4,"startBack":12}' '[5,7,0.1]
   parked cars are physical bodies with their brakes set.
 - The F-250 Super Duty is a crew cab with the 6¾ ft box: 250 in long, 80 in wide,
   159.8 in wheelbase.
-- The truck either backs straight out and stops a set distance past the curb,
-  or clears the parked cars, turns at full lock so its rear swings north, and
-  stops short of the cars across the street, ready to pull forward and drive south.
+- The truck backs straight out of the driveway, then starts a full-lock turn
+  (5.7 m radius at the rear axle) just before its rear reaches the curb. It ends
+  parallel to the street, facing south in the southbound lane, within about
+  0.3 m of the lane centre. The driver slows to about 9 mph (0.3 g sideways) for
+  the turn. In "stops in the lane" mode the driver follows the same path and
+  stops once the rear corner is a set distance past the curb.
 - Apart from the tilt shown in the driver views, the model is 2D: no roll or
   rollover, and no curb effects. Use it
   to compare scenarios, not to reconstruct a real crash.
