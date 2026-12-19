@@ -11,37 +11,37 @@ const KIND = {
 };
 
 const PRESETS = [
-  { id: 'angle25', title: 'Truck stops across both lanes, Fit at 25 mph',
-    note: 'The truck driver stops 45\u00b0 into the turn. The parked SUV hides the truck until it is in the lane, and the Fit hits the crew cab doors without braking.',
-    p: { fitMph: 25, truckMode: 'stop', truckMph: 5, truckAccel: 1.6, stopDeg: 45, fitBrakes: false, prt: 1.5, payload: 0, startBack: 4, truckStart: 2.0 } },
-  { id: 'angle30b', title: 'Fit at 30 mph brakes late',
-    note: 'The Fit driver brakes 1.5 s after the truck appears past the parked SUV, and hits the side of the bed at about 16 mph.',
-    p: { fitMph: 30, truckMode: 'stop', truckMph: 5, truckAccel: 1.6, stopDeg: 45, fitBrakes: true, prt: 1.5, payload: 0, startBack: 4, truckStart: 2.0 } },
-  { id: 'waiting25', title: 'Truck backed out, waiting to pull forward',
-    note: 'The truck has backed out as far as the cars across the street allow. The Fit glances off the cab and is deflected into a parked sedan.',
-    p: { fitMph: 25, truckMode: 'continue', truckMph: 5, truckAccel: 1.6, stopDeg: 45, fitBrakes: false, prt: 1.5, payload: 0, startBack: 4, truckStart: 1.0 } },
-  { id: 'bed25', title: 'Fit hits the bed, is pushed into the SUV',
-    note: 'The truck is still backing at 5 mph. The Fit\u2019s left front corner hits the bed, and the Fit is shoved back into the parked SUV.',
-    p: { fitMph: 25, truckMode: 'continue', truckMph: 5, truckAccel: 1.6, stopDeg: 45, fitBrakes: false, prt: 1.5, payload: 0, startBack: 4, truckStart: 4.0 } },
-  { id: 'corner25', title: 'Both moving, corner to corner',
-    note: 'The truck\u2019s rear bumper and the Fit\u2019s front bumper meet as the truck swings its rear north.',
-    p: { fitMph: 25, truckMode: 'continue', truckMph: 5, truckAccel: 1.6, stopDeg: 45, fitBrakes: false, prt: 1.5, payload: 0, startBack: 4, truckStart: 5.0 } },
-  { id: 'door25', title: 'Truck clips the Fit\u2019s rear door',
-    note: 'The truck arrives a moment late and catches the Fit behind the B-pillar. The Fit careens into a parked sedan.',
-    p: { fitMph: 25, truckMode: 'continue', truckMph: 5, truckAccel: 1.6, stopDeg: 45, fitBrakes: false, prt: 1.5, payload: 0, startBack: 4, truckStart: 6.0 } },
-  { id: 'fast12', title: 'Truck backs out at 12 mph',
-    note: 'With a heavy foot the truck reaches 12 mph. The Fit hits the bed, and the truck is shoved into the cars across the street.',
-    p: { fitMph: 25, truckMode: 'continue', truckMph: 12, truckAccel: 3, stopDeg: 45, fitBrakes: false, prt: 1.5, payload: 0, startBack: 6, truckStart: 6.6 } },
-  { id: 'fifteen25', title: 'Truck backs out at 15 mph',
-    note: 'Starting 12 m up the driveway with the pedal floored, the truck reaches 15 mph. Its rear corner meets the Fit\u2019s front, turning the Fit 48\u00b0 into a parked van at 21 mph.',
-    p: { fitMph: 25, truckMode: 'continue', truckMph: 15, truckAccel: 4, stopDeg: 45, fitBrakes: false, prt: 1.5, payload: 0, startBack: 12, truckStart: 6.2 } },
-  { id: 'miss20', title: 'Fit at 20 mph brakes in time',
-    note: 'The truck stops angled across the lane. The Fit driver reacts in 1.5 s and stops just short of it.',
-    p: { fitMph: 20, truckMode: 'stop', truckMph: 5, truckAccel: 1.6, stopDeg: 45, fitBrakes: true, prt: 1.5, payload: 0, startBack: 4, truckStart: 6.0 } }
+  { id: 'stop25', title: 'Truck stopped with its bumper in the lane, Fit at 25 mph',
+    note: 'The truck stops with its rear bumper 3.0 m past the curb, just inside the Fit\u2019s path. The Fit\u2019s right front corner hits the bumper\u2019s passenger-side corner at full speed.',
+    p: { fitMph: 25, truckMode: 'stop', truckMph: 5, truckAccel: 1.6, stopInto: 3.0, fitBrakes: false, prt: 1.5, payload: 0, startBack: 4, truckStart: 2.0 } },
+  { id: 'stop30', title: 'Stopped truck, Fit at 30 mph',
+    note: 'The bumper stops 2.8 m past the curb. The 30 mph hit spins the truck 35\u00b0 into a parked sedan and turns the Fit 50\u00b0.',
+    p: { fitMph: 30, truckMode: 'stop', truckMph: 5, truckAccel: 1.6, stopInto: 2.8, fitBrakes: false, prt: 1.5, payload: 0, startBack: 4, truckStart: 2.0 } },
+  { id: 'stop30b', title: 'Stopped truck, Fit at 30 mph brakes',
+    note: 'The Fit driver brakes 1.5 s after the bumper appears past the parked SUV and is down to 20 mph at impact.',
+    p: { fitMph: 30, truckMode: 'stop', truckMph: 5, truckAccel: 1.6, stopInto: 3.0, fitBrakes: true, prt: 1.5, payload: 0, startBack: 4, truckStart: 2.25 } },
+  { id: 'stop20', title: 'Stopped truck, Fit at 20 mph',
+    note: 'The same stopped truck, hit at the low end of the Fit\u2019s speed range.',
+    p: { fitMph: 20, truckMode: 'stop', truckMph: 5, truckAccel: 1.6, stopInto: 3.0, fitBrakes: false, prt: 1.5, payload: 0, startBack: 4, truckStart: 2.0 } },
+  { id: 'stopping20', title: 'Truck braking to a stop as the Fit arrives',
+    note: 'The truck driver is braking to stop 3.2 m past the curb and is still rolling at about 2 mph when the Fit\u2019s right front hits the bumper.',
+    p: { fitMph: 20, truckMode: 'stop', truckMph: 5, truckAccel: 1.6, stopInto: 3.2, fitBrakes: false, prt: 1.5, payload: 0, startBack: 4, truckStart: 7.75 } },
+  { id: 'moving25', title: 'Truck backing at 5 mph, Fit at 25 mph',
+    note: 'The truck is still backing straight out at 5 mph when its rear bumper meets the Fit\u2019s right front corner. The truck is pushed into a parked sedan.',
+    p: { fitMph: 25, truckMode: 'continue', truckMph: 5, truckAccel: 1.6, stopInto: 3.0, fitBrakes: false, prt: 1.5, payload: 0, startBack: 4, truckStart: 5.4 } },
+  { id: 'moving30', title: 'Truck backing at 8 mph, Fit at 30 mph',
+    note: 'A faster back-out meets a faster Fit. The truck is shoved 10 ft into a parked sedan at 8 mph.',
+    p: { fitMph: 30, truckMode: 'continue', truckMph: 8, truckAccel: 2.5, stopInto: 3.0, fitBrakes: false, prt: 1.5, payload: 0, startBack: 6, truckStart: 4.5 } },
+  { id: 'fifteen25', title: 'Truck backing at 15 mph, Fit at 25 mph',
+    note: 'Starting 12 m up the driveway with the pedal floored, the truck hits the Fit\u2019s right front corner at 15 mph and carries on 19 ft.',
+    p: { fitMph: 25, truckMode: 'continue', truckMph: 15, truckAccel: 4, stopInto: 3.0, fitBrakes: false, prt: 1.5, payload: 0, startBack: 12, truckStart: 6.15 } },
+  { id: 'fifteen20', title: 'Truck backing at 15 mph into the Fit\u2019s fender',
+    note: 'The truck\u2019s bumper catches the Fit\u2019s right front fender at 15 mph and pushes the Fit into a parked van.',
+    p: { fitMph: 20, truckMode: 'continue', truckMph: 15, truckAccel: 4, stopInto: 3.0, fitBrakes: false, prt: 1.5, payload: 0, startBack: 12, truckStart: 8.7 } }
 ];
 
 // ---------- state ----------
-const S = { p: Object.assign({}, PRESETS[0].p), res: null, t: 0, playing: true, active: 'angle25', last: 0 };
+const S = { p: Object.assign({}, PRESETS[0].p), res: null, t: 0, playing: true, active: 'stop25', last: 0 };
 
 // ---------- helpers ----------
 function hexRgb(h) { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
@@ -147,9 +147,9 @@ function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect
 
 function drawVehicle(ctx, V, P, who, style = 'solid') {
   ctx.save(); ctx.translate(...V.P(P.cx, P.cy)); ctx.rotate(P.th + Math.PI / 2); ctx.scale(V.s, V.s);
-  if (style === 'solid') { who === 'fit' ? shapeFit(ctx) : shapeTruck(ctx); }
+  if (style === 'solid') { if (who === 'fit') shapeFit(ctx); else { ctx.scale(VEH.truck.L / 6.75, 1); shapeTruck(ctx); } }
   else {
-    const L = who === 'fit' ? 4.06 : 6.75, W = who === 'fit' ? 1.7 : 2.03;
+    const L = who === 'fit' ? 4.06 : VEH.truck.L, W = who === 'fit' ? 1.7 : 2.03;
     rr(ctx, -L / 2, -W / 2, L, W, who === 'fit' ? .38 : .16);
     ctx.setLineDash(style === 'ghost' ? [.25, .2] : []);
     ctx.lineWidth = Math.max(.06, 1.6 / V.s);
@@ -260,7 +260,7 @@ function drawTop() {
   const done = t >= res.duration - 0.02;
   const fp = V.P(pf.cx, pf.cy), tp = V.P(pt.cx, pt.cy);
   if (fp[1] > 0) label(ctx, fp[0] + 2.6 * V.s + 22 * d, fp[1], done && imp ? 'FIT · REST' : `FIT ${(fr[7] / MPH).toFixed(0)}`, d);
-  label(ctx, tp[0] - 2.4 * V.s - 30 * d, tp[1], done && imp ? 'F-250 · REST' : `F-250 ${(fr[8] / MPH).toFixed(0)}`, d);
+  label(ctx, tp[0] - 2.4 * V.s - 30 * d, tp[1], done && imp ? 'F-250 SD · REST' : `F-250 SD ${(fr[8] / MPH).toFixed(0)}`, d);
   if (fp[1] < 10 * d) {
     // the Fit is still north of the view: marker on the top edge
     const dist = -2.0 - (pf.cx + 2.03);
@@ -353,6 +353,9 @@ const PARK_MODELS = PARKED.map(c => {
   const lights = [box(-hl - .02, -hl, -hw + .05, -hw + .35, belt - .2, belt - .05, RED), box(-hl - .02, -hl, hw - .35, hw - .05, belt - .2, belt - .05, RED)];
   return { parts, wheels, lights };
 });
+
+// the truck model is drawn at 6.75 m; scale it to the Super Duty's 6.35 m
+MODEL.tr.forEach(part => { part.v = part.v.map(([x, y, z]) => [x * VEH.truck.L / 6.75, y, z]); });
 
 const LIGHT = (() => { const l = [.35, -.45, .82]; const n = Math.hypot(...l); return l.map(x => x / n); })();
 
@@ -464,7 +467,7 @@ function renderPOV(cv, who) {
 
   drawCockpit(ctx, w, h, d, who, lookBack, fr, imp && t >= imp.t);
   if (imp && t >= imp.t && t < imp.t + .22) { ctx.fillStyle = `rgba(255,255,255,${.55 * (1 - (t - imp.t) / .22)})`; ctx.fillRect(0, 0, w, h); }
-  $('truckCap').textContent = who === 'tr' ? (lookBack ? 'F-250 · driver looking back' : 'F-250 · driver’s eyes') : $('truckCap').textContent;
+  $('truckCap').textContent = who === 'tr' ? (lookBack ? 'F-250 Super Duty · driver looking back' : 'F-250 Super Duty · driver’s eyes') : $('truckCap').textContent;
 }
 
 function drawCockpit(ctx, w, h, d, who, lookBack, fr, crashed) {
@@ -507,7 +510,7 @@ function drawCockpit(ctx, w, h, d, who, lookBack, fr, crashed) {
 }
 
 // ================= UI =================
-const inputs = ['fitMph', 'prt', 'truckStart', 'startBack', 'truckMph', 'truckAccel', 'stopDeg', 'payload'];
+const inputs = ['fitMph', 'prt', 'truckStart', 'startBack', 'truckMph', 'truckAccel', 'stopInto', 'payload'];
 function readUI() {
   for (const k of inputs) S.p[k] = parseFloat($(k).value);
   S.p.fitBrakes = $('fitBrakes').checked;
@@ -524,7 +527,7 @@ function labels() {
   $('truckStartV').textContent = `t = ${S.p.truckStart.toFixed(2)} s`;
   $('truckMphV').textContent = `${S.p.truckMph.toFixed(1)} mph`;
   $('startBackV').textContent = `${S.p.startBack.toFixed(0)} m · ${(S.p.startBack * FT).toFixed(0)} ft from the curb`;
-  $('stopDegV').textContent = `${S.p.stopDeg.toFixed(0)}° of 90°`;
+  $('stopIntoV').textContent = `${S.p.stopInto.toFixed(1)} m · ${(S.p.stopInto * FT).toFixed(1)} ft`;
   $('truckAccelV').textContent = `${S.p.truckAccel.toFixed(1)} m/s² · ${(S.p.truckAccel / 9.81).toFixed(2)} g`;
   $('payloadV').textContent = `${S.p.payload} kg · ${(S.p.payload * KG2LB).toFixed(0)} lb`;
   $('prtField').hidden = !S.p.fitBrakes;
@@ -553,6 +556,9 @@ function sevOf(dv) {
 function renderData() {
   const r = S.res, k = KIND[r.kind];
   $('kind').innerHTML = `<i class="dot" style="background:var(${k.color})"></i><span>${k.label}</span>`;
+  $('scope').innerHTML = !r.impact ? '<i class="dot" style="background:var(--none)"></i>No contact: outside the study case'
+    : r.inScope ? '<i class="dot" style="background:var(--good)"></i>In the study case: Fit right-front quadrant on the rear bumper'
+    : `<i class="dot" style="background:var(--warn)"></i>Outside the study case: ${r.zoneFit} on ${r.zoneTr}`;
   const st = [];
   const row = (a, b) => st.push(`<div class="stat"><span>${a}</span><span>${b}</span></div>`);
   if (r.impact) {
@@ -585,7 +591,7 @@ function renderData() {
     row('Fit travels after impact', `${fmtFt(r.fitThrowM)}, turns ${fmtDeg(r.fitRotDeg)}`);
     row('Truck travels after impact', `${fmtFt(r.trThrowM)}, turns ${fmtDeg(r.trRotDeg)}`);
     const sec = (r.secondary || []).filter(s => s.a !== 'parked');
-    row('Parked cars hit', sec.length ? sec.map(s => `${s.a === 'fit' ? 'Fit' : 'F-250'} → ${PARKED[s.b].type.kind} at ${s.speedMph.toFixed(0)} mph`).join('; ') : 'none');
+    row('Parked cars hit', sec.length ? sec.map(s => `${s.a === 'fit' ? 'Fit' : 'F-250 SD'} → ${PARKED[s.b].type.kind} at ${s.speedMph.toFixed(0)} mph`).join('; ') : 'none');
   } else {
     $('dvBig').innerHTML = `0<small>mph delta-V</small>`;
     $('sev').innerHTML = '';
@@ -636,7 +642,7 @@ function scheduleSweep() {
     const t0 = performance.now();
     while (i < ts.length && performance.now() - t0 < 24) {
       const r = simulate(Object.assign({}, S.p, { truckStart: ts[i] }));
-      sweepData.push({ ts: ts[i], kind: r.kind, dv: r.impact ? r.dvFitMph : 0, v: r.impact ? r.impact.fitSpeed / MPH : 0, zone: r.impact ? r.zoneFit : '' });
+      sweepData.push({ ts: ts[i], kind: r.kind, scope: !!r.inScope, dv: r.impact ? r.dvFitMph : 0, v: r.impact ? r.impact.fitSpeed / MPH : 0, zone: r.impact ? r.zoneFit : '' });
       i++;
     }
     $('sweepProg').textContent = i < ts.length ? `Running ${i} of ${ts.length} simulations…` : `${ts.length} simulations`;
@@ -662,6 +668,7 @@ function drawSweep() {
   for (const d of sweepData) {
     const col = `var(${KIND[d.kind].color})`;
     if (d.kind === 'miss') s += `<circle cx="${X(d.ts)}" cy="${Y(0)}" r="4" fill="var(--panel)" stroke="${col}" stroke-width="1.5"/>`;
+    else if (!d.scope) s += `<path d="M${X(d.ts) - 3.5},${Y(d.dv) - 3.5}l7,7m0,-7l-7,7" stroke="var(--none)" stroke-width="1.5"/>`;
     else s += `<circle cx="${X(d.ts)}" cy="${Y(d.dv)}" r="4.5" fill="${col}" stroke="var(--panel)" stroke-width="2"/>`;
   }
   // hit targets
@@ -671,7 +678,7 @@ function drawSweep() {
     const d = sweepData.find(q => q.ts === +el.dataset.ts);
     el.addEventListener('mouseenter', e => {
       const tip = $('tip'); tip.hidden = false;
-      tip.innerHTML = `Truck starts at <b>${d.ts.toFixed(1)} s</b><br>${KIND[d.kind].label}${d.kind !== 'miss' ? `<br>Fit at impact <b>${d.v.toFixed(0)} mph</b>, delta-V <b>${d.dv.toFixed(1)} mph</b><br>${d.zone}` : ''}`;
+      tip.innerHTML = `Truck starts at <b>${d.ts.toFixed(1)} s</b><br>${d.kind !== 'miss' && !d.scope ? 'Outside the study case · ' : ''}${KIND[d.kind].label}${d.kind !== 'miss' ? `<br>Fit at impact <b>${d.v.toFixed(0)} mph</b>, delta-V <b>${d.dv.toFixed(1)} mph</b><br>${d.zone}` : ''}`;
       const bx = X(d.ts), wrap = svg.parentElement.getBoundingClientRect(), sr = svg.getBoundingClientRect();
       const px = (bx / W) * sr.width + (sr.left - wrap.left) + svg.parentElement.scrollLeft;
       tip.style.left = Math.min(px + 12, sr.width - 230) + 'px'; tip.style.top = (Y(d.dv) / H * sr.height - 10) + 'px';
@@ -681,15 +688,16 @@ function drawSweep() {
   });
 }
 function fillSweepTable() {
-  $('sweepTbl').innerHTML = `<thead><tr><th class="n">Truck start (s)</th><th>Outcome</th><th class="n">Fit at impact (mph)</th><th class="n">Fit delta-V (mph)</th><th>Damage on Fit</th></tr></thead><tbody>` +
-    sweepData.map(d => `<tr><td class="n">${d.ts.toFixed(1)}</td><td>${KIND[d.kind].label}</td><td class="n">${d.kind === 'miss' ? '—' : d.v.toFixed(1)}</td><td class="n">${d.dv.toFixed(1)}</td><td>${d.zone || '—'}</td></tr>`).join('') + '</tbody>';
+  $('sweepTbl').innerHTML = `<thead><tr><th class="n">Truck start (s)</th><th>In study case</th><th>Outcome</th><th class="n">Fit at impact (mph)</th><th class="n">Fit delta-V (mph)</th><th>Damage on Fit</th></tr></thead><tbody>` +
+    sweepData.map(d => `<tr><td class="n">${d.ts.toFixed(1)}</td><td>${d.scope ? 'yes' : 'no'}</td><td>${KIND[d.kind].label}</td><td class="n">${d.kind === 'miss' ? '—' : d.v.toFixed(1)}</td><td class="n">${d.dv.toFixed(1)}</td><td>${d.zone || '—'}</td></tr>`).join('') + '</tbody>';
 }
 $('sweepLegend').innerHTML = ['fit-strikes', 'truck-strikes', 'corner', 'miss'].map(k =>
-  `<span><svg width="12" height="12"><circle cx="6" cy="6" r="${k === 'miss' ? 4 : 5}" fill="${k === 'miss' ? 'var(--panel)' : `var(${KIND[k].color})`}" stroke="var(${KIND[k].color})" stroke-width="1.5"/></svg>${KIND[k].label}</span>`).join('');
+  `<span><svg width="12" height="12"><circle cx="6" cy="6" r="${k === 'miss' ? 4 : 5}" fill="${k === 'miss' ? 'var(--panel)' : `var(${KIND[k].color})`}" stroke="var(${KIND[k].color})" stroke-width="1.5"/></svg>${KIND[k].label}${k === 'miss' ? '' : ' (in study case)'}</span>`).join('')
+  + '<span><svg width="12" height="12"><path d="M2.5,2.5l7,7m0,-7l-7,7" stroke="var(--none)" stroke-width="1.5"/></svg>Other contact, outside the study case</span>';
 
 // ---------- specs ----------
 (function specs() {
-  const rows = [['Honda Fit', VEH.fit], ['Ford F-250', VEH.truck]];
+  const rows = [['Honda Fit', VEH.fit], ['Ford F-250 Super Duty', VEH.truck]];
   $('specs').innerHTML = rows.map(([n, v]) => {
     const kg = v.curb + v.occupant;
     return `<tr><td>${n}</td><td class="n">${v.L.toFixed(2)} m · ${(v.L * FT).toFixed(1)} ft</td><td class="n">${v.W.toFixed(2)} m</td><td class="n">${v.H.toFixed(2)} m</td><td class="n">${v.wheelbase.toFixed(2)} m</td><td class="n">${kg.toLocaleString()} kg · ${Math.round(kg * KG2LB).toLocaleString()} lb</td></tr>`;
@@ -708,9 +716,18 @@ $('toImpact').addEventListener('click', () => { if (S.res.impact) { S.t = Math.m
 $('scrub').addEventListener('input', e => { S.t = parseFloat(e.target.value); S.playing = false; $('play').textContent = 'Play'; });
 $('truckView').addEventListener('change', () => {});
 $('random').addEventListener('click', () => {
-  S.p.fitMph = Math.round((20 + Math.random() * 10) * 2) / 2;
-  S.p.truckStart = Math.round(Math.random() * 1000) / 100;
-  S.active = null; writeUI(); run();
+  const btn = $('random'); if (btn.disabled) return;
+  btn.disabled = true; let tries = 0;
+  const step = () => {
+    for (let k = 0; k < 4; k++, tries++) {
+      const q = Object.assign({}, S.p, { fitMph: Math.round((20 + Math.random() * 10) * 2) / 2, truckStart: Math.round(Math.random() * 1000) / 100 });
+      const r = simulate(q);
+      if (r.impact && r.inScope) { S.p = q; S.active = null; writeUI(); run(); btn.disabled = false; btn.textContent = 'Random in-study run'; return; }
+    }
+    btn.textContent = `Searching… ${tries} runs`;
+    if (tries < 160) setTimeout(step, 0); else { btn.disabled = false; btn.textContent = 'None found with these truck settings, try again'; }
+  };
+  step();
 });
 
 // ---------- loop ----------

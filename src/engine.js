@@ -51,16 +51,19 @@ const VEH = {
     maxAccel: 1.5
   },
   truck: {
-    name: 'Ford F-250', color: '#f3f3f0',
-    L: 6.75, W: 2.03, H: 1.98, wheelbase: 4.10,
+    // F-250 Super Duty crew cab, 6¾ ft box: 250 in long, 80 in wide, 159.8 in wheelbase
+    name: 'Ford F-250 Super Duty', color: '#f3f3f0',
+    L: 6.35, W: 2.03, H: 2.03, wheelbase: 4.06,
     curb: 3270, occupant: 90,
     frontShare: 0.57,
     track: 1.74, driven: 'rear',
-    eye: { x: 0.55, y: -0.45, z: 1.85 },
+    eye: { x: 0.52, y: -0.45, z: 1.88 },
     maxAccel: 1.6
   }
 };
 
+// contact within this distance of the truck's rear face counts as the rear bumper (bumper plus its wraparound corner)
+const REAR_BUMPER_DEPTH = 0.4;
 const MU_ROAD = 0.75;      // dry asphalt
 const MU_BODY = 0.35;      // sheet metal on sheet metal
 const K_CRUSH = 2.6e5;     // N/m per contacting corner (≈ 5.2e5 N/m face-to-face)
@@ -189,6 +192,7 @@ function regionName(B, px, py, isTruck) {
   const d = [hl - u, hl + u, hw - v, hw + v];
   const f = d.indexOf(Math.min(...d));
   const side = v > 0 ? 'right' : 'left';
+  if (isTruck && hl + u < REAR_BUMPER_DEPTH) return Math.abs(v) > hw * 0.5 ? `rear bumper, ${v > 0 ? 'passenger' : 'driver'}-side corner` : 'rear bumper';
   if (f === 0) return Math.abs(v) > hw * 0.5 ? `front bumper, ${side} corner` : 'front bumper';
   if (f === 1) return Math.abs(v) > hw * 0.5 ? `rear bumper, ${side} corner` : 'rear bumper';
   const sideName = (f === 2 ? 'passenger' : 'driver') + ' side';
@@ -260,7 +264,9 @@ function simulate(p, opts = {}) {
   const yFar = -SCENE.parkInner + 0.6;
   // street-side-most point of the truck's rear (either rear corner)
   const rearMinY = () => { const cs = boxCorners(tr); return Math.min(cs[2][1], cs[3][1]); };
-  const thEnd = p.truckMode === 'stop' ? Math.PI / 2 - (p.stopDeg ?? 45) * Math.PI / 180 : 0.04;
+  const thEnd = 0.04;
+  // 'stop': the driver backs straight out and stops with the rear bumper this far past the curb
+  const stopRearY = SCENE.curbS - (p.stopInto ?? 3.5);
   const accel = p.truckAccel || trSpec.maxAccel;
   let turning = false;
   let restT = null;
@@ -300,12 +306,13 @@ function simulate(p, opts = {}) {
     } else if (truckStopped) {
       tr.drive = 0; tr.brake = 1;
     } else {
-      if (!turning && rearY <= rearTurnY) turning = true;
+      if (!turning && rearY <= rearTurnY && p.truckMode !== 'stop') turning = true;
       // steer to full lock, then unwind as the heading lines up with the street
       const target = turning ? DMAX * Math.max(0, Math.min(1, tr.th / 0.3)) : 0;
       tr.steer += Math.max(-1.2 * dt, Math.min(1.2 * dt, target - tr.steer)) ;
       // stop for the turn angle reached, or before the rear reaches the cars parked across the street
-      const remain = Math.min((turning ? 0 : Math.max(0, rearY - rearTurnY)) + R * Math.max(0, tr.th - thEnd), Math.max(0, rearMinY() - yFar));
+      const remain = p.truckMode === 'stop' ? Math.max(0, rearY - stopRearY)
+        : Math.min((turning ? 0 : Math.max(0, rearY - rearTurnY)) + R * Math.max(0, tr.th - thEnd), Math.max(0, rearMinY() - yFar));
       const vDes = Math.min(backV, Math.sqrt(Math.max(0, 2 * Math.min(6, Math.max(2.5, 1.5 * accel)) * remain)));
       if (remain <= 0.03 && Math.abs(trVl) < 0.35) truckStopped = true;
       // reversing: desired longitudinal velocity is negative
@@ -353,7 +360,7 @@ function simulate(p, opts = {}) {
         };
       }
       contactNow = true; lastContactT = t;
-      rec.forEach(r => { maxDepth = Math.max(maxDepth, r.depth); contactPts.push([r.px, r.py, Math.hypot(r.fx, r.fy)]); });
+      rec.forEach(r => { maxDepth = Math.max(maxDepth, r.depth); if (sepT === null) contactPts.push([r.px, r.py, Math.hypot(r.fx, r.fy)]); });
       const fFit = splitFitForce(rec);
       Jfit[0] += fFit[0] * dt; Jfit[1] += fFit[1] * dt;
       Jtr[0] -= fFit[0] * dt; Jtr[1] -= fFit[1] * dt;
@@ -425,6 +432,10 @@ function simulate(p, opts = {}) {
       trRotDeg: (tr.th - impact.trPose.th) * 180 / Math.PI
     });
     // refine kind: if the truck was moving but the Fit's front face hit the truck's side, it's a Fit-strikes-moving-truck case
+    // study case: the Fit's right-front quadrant against the truck's rear bumper
+    const [fu, fv] = toLocal(fitAtImpact, cx, cy), [tu, tv] = toLocal(trAtImpact, cx, cy);
+    result.fitLocal = [fu, fv]; result.trLocal = [tu, tv];
+    result.inScope = fu > 0 && fv > 0 && tu < -trAtImpact.spec.L / 2 + REAR_BUMPER_DEPTH && Math.abs(tv) < trAtImpact.spec.W / 2 + 0.15;
     const fitFront = /front bumper/.test(result.zoneFit), trRear = /rear bumper/.test(result.zoneTr);
     let rel = Math.abs(((impact.trPose.th - impact.fitPose.th) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI) * 180 / Math.PI;
     result.angleDeg = rel; // 0 = both pointing the same way
